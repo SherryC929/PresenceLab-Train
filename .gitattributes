@@ -1,0 +1,4 @@
+# Preserve formal assets as ordinary Git binary files (no LFS filters).
+*.blend binary
+*.glb binary
+*.png binary

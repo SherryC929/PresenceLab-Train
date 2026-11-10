@@ -1,0 +1,40 @@
+# Blender automatic backups and recovery files
+*.blend[0-9]*
+*.blend@
+*.blend~
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Temporary files and build logs
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+tmp/
+temp/
+
+# Environment smoke-test outputs (keep local; retain the test script)
+models/test_cube.blend
+exports/test_cube.glb
+
+# Operating system caches
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local dependencies, credentials, and tools
+node_modules/
+.env
+.env.*
+!.env.example
+.aws/
+.local-tools/
