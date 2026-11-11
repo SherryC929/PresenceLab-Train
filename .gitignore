@@ -38,3 +38,9 @@ node_modules/
 !.env.example
 .aws/
 .local-tools/
+
+# Local web builds and browser test artifacts
+dist/
+.vite/
+playwright-report/
+test-results/

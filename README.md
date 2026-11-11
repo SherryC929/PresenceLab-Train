@@ -61,3 +61,7 @@ ignored but are not deleted from the local workspace.
 - Animated plants
 - Immersive audiovisual experiences and spatial audio
 - Three.js navigation, interaction, and rendering optimization
+
+## Local interactive prototype
+
+See [PROTOTYPE.md](PROTOTYPE.md) for startup commands, controls, scene configuration, panorama replacement, and asset notes. The browser prototype loads the existing GLB without changing modeling deliverables.

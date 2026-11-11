@@ -1,0 +1,81 @@
+{
+  "train": {
+    "model": "/exports/carriage_phase1.glb",
+    "initialPosition": [
+      -0.8,
+      1.65,
+      0
+    ],
+    "initialDirection": {
+      "yawDegrees": -65,
+      "pitchDegrees": 0
+    },
+    "controller": {
+      "radius": 0.2,
+      "eyeHeight": 1.65,
+      "walkSpeed": 1.65,
+      "mouseSensitivity": 0.002
+    },
+    "portals": [
+      {
+        "id": "chapel-window",
+        "meshName": "Window_Left_03",
+        "destination": "chapel",
+        "stencilRef": 1,
+        "positionOffset": [
+          0,
+          0,
+          -0.035
+        ],
+        "rotationDegrees": [
+          0,
+          0,
+          0
+        ],
+        "aperture": {
+          "width": 1.25,
+          "height": 1.04,
+          "cornerRadius": 0.12
+        },
+        "surface": {
+          "depth": 1.5,
+          "width": 6,
+          "height": 4,
+          "curvatureRadius": 25,
+          "scale": 2,
+          "yawDegrees": -102,
+          "lensShiftY": 0.7,
+          "referencePosition": [
+            0,
+            0.13,
+            1.65
+          ]
+        }
+      }
+    ]
+  },
+  "chapel": {
+    "panorama": "/assets/duke-chapel.jpg",
+    "orientation": {
+      "yawDegrees": 0,
+      "pitchDegrees": 0,
+      "rollDegrees": 0
+    },
+    "initialDirection": {
+      "yawDegrees": -105,
+      "pitchDegrees": 20
+    },
+    "audio": {
+      "url": "/assets/duke-chapel.m4a",
+      "position": [
+        -2.43,
+        3.43,
+        -9.08
+      ],
+      "volume": 0.8,
+      "refDistance": 10
+    },
+    "title": "Duke Chapel",
+    "partial": true
+  }
+}
