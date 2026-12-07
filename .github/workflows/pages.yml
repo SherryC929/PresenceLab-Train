@@ -39,6 +39,7 @@ jobs:
           grep -q 'src="/PresenceLab-Train/assets/' dist/index.html
           test -s dist/exports/carriage_phase1.glb
           test -s dist/assets/chapel-outside-2.jpg
+          test -s dist/assets/chapel-outside-2-8192.jpg
           test -s dist/assets/duke-chapel.m4a
       - uses: actions/upload-pages-artifact@v4
         with:

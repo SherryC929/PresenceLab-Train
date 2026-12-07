@@ -2,7 +2,10 @@
   "train": {
     "title": "The Presence Train",
     "model": "/exports/carriage_phase1.glb",
-    "panorama": "/assets/chapel-outside-2.jpg",
+    "panoramas": [
+      { "src": "/assets/chapel-outside-2.jpg", "width": 15520 },
+      { "src": "/assets/chapel-outside-2-8192.jpg", "width": 8192 }
+    ],
     "photoSphere": { "center": [0, 1.65, 0], "radius": 128 },
     "elevation": 34,
     "photoExposureEV": -0.30,

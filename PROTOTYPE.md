@@ -33,7 +33,7 @@ done
 
 | Capture | Web asset | Details |
 | --- | --- | --- |
-| `Duke Chapel Outside 2.JPG` | `public/assets/chapel-outside-2.jpg` | Original 15520 × 7760 JPEG. Requires a GPU supporting at least 15520 px textures. |
+| `Duke Chapel Outside 2.JPG` | `public/assets/chapel-outside-2.jpg` | Original 15520 × 7760 JPEG. The app selects the 8192 × 4096 compatibility copy on GPUs with an 8192 px texture limit. |
 | `Duke Chapel Outside.mp4` | `chapel-outside-web.mp4` | Plaza and Chapel façade, 120.4 s. |
 | `Duke Chapel Inside.mp4` | `chapel-inside-web.mp4` | Chapel nave, 30 s. |
 

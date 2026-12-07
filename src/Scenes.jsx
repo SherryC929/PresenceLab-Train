@@ -100,7 +100,9 @@ function PanoramaMaterial({ texture, exposureEV = 0, videoOrientation }) {
 const ignoreRaycast = () => {}
 
 export function PhotoPanorama({ location }) {
-  const texture = useLoader(THREE.TextureLoader, assetUrl(location.panorama))
+  const maxTextureSize = useThree(state => state.gl.capabilities.maxTextureSize)
+  const panorama = location.panoramas.find(({ width }) => width <= maxTextureSize) ?? location.panoramas.at(-1)
+  const texture = useLoader(THREE.TextureLoader, assetUrl(panorama.src))
   texture.colorSpace = THREE.SRGBColorSpace
   const { center, radius } = location.photoSphere
   return <mesh name="Train exterior panorama" position={center} rotation={[0, radians(location.orientation.yawDegrees), 0]}
