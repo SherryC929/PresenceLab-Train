@@ -17,11 +17,10 @@ Open the URL printed by Vite. Click the canvas once to lock the mouse. Look arou
 
 ## Local media
 
-`public/local-media/` is ignored by Git. Keep the originals in the sibling `Photo/` and `Video/` folders. From the repository root, use the following commands to link the photo and prepare the browser versions once. FFmpeg is a preparation tool and is only needed to create the MP4 files.
+`public/local-media/` is ignored by Git. Keep the originals in the sibling `Photo/` and `Video/` folders. From the repository root, use the following commands to prepare the browser videos once. The full-resolution photo is already tracked in `public/assets/`. FFmpeg is a preparation tool and is only needed to create the MP4 files.
 
 ```sh
 mkdir -p public/local-media
-ln -s '../../../Photo/Duke Chapel Outside 2.JPG' public/local-media/chapel-outside-2.jpg
 for scene in Outside Inside; do
   name=$(printf '%s' "$scene" | tr '[:upper:]' '[:lower:]')
   ffmpeg -n -i "../Video/Duke Chapel $scene.mp4" -map 0:v:0 -map 0:a:0 \
@@ -34,7 +33,7 @@ done
 
 | Capture | Web asset | Details |
 | --- | --- | --- |
-| `Duke Chapel Outside 2.JPG` | `chapel-outside-2.jpg` | Original 15520 × 7760 JPEG. Requires a GPU supporting at least 15520 px textures. |
+| `Duke Chapel Outside 2.JPG` | `public/assets/chapel-outside-2.jpg` | Original 15520 × 7760 JPEG. Requires a GPU supporting at least 15520 px textures. |
 | `Duke Chapel Outside.mp4` | `chapel-outside-web.mp4` | Plaza and Chapel façade, 120.4 s. |
 | `Duke Chapel Inside.mp4` | `chapel-inside-web.mp4` | Chapel nave, 30 s. |
 
@@ -52,3 +51,12 @@ Run the GLB-based interaction and movement checks with:
 node scripts/test_window.mjs
 node scripts/test_navigation.mjs
 ```
+
+## GitHub Pages
+
+The **Deploy Presence Lab Train** workflow builds the project and stages the two
+browser-ready MP4 files from the repository's `chapel-media-v1` GitHub Release.
+Attach `chapel-outside-web.mp4` and `chapel-inside-web.mp4` to that release.
+Set **Settings → Pages → Source** to **GitHub Actions** and run the workflow
+from the default branch. The workflow publishes the photo, videos and app together
+and does not add the videos to Git history.

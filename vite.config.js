@@ -28,6 +28,7 @@ function localAssets() {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [localAssets()],
   build: {
     copyPublicDir: false,

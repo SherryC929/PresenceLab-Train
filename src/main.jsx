@@ -5,6 +5,7 @@ import { MathUtils } from 'three'
 import { Entrance, PhotoPanorama, Train, VideoPanorama } from './Scenes'
 import LookControls from './LookControls'
 import config from './scenes.json'
+import { assetUrl } from './assetUrl'
 import './style.css'
 
 const { center, radius } = config.train.photoSphere
@@ -38,7 +39,7 @@ function makeSceneMedia(location) {
   video.playsInline = true
   video.loop = location.loop
   video.volume = location.audio.initialVolume
-  video.src = location.video
+  video.src = assetUrl(location.video)
   const settings = location.music
   let music
   if (settings) {
@@ -46,7 +47,7 @@ function makeSceneMedia(location) {
     music.preload = 'auto'
     music.loop = settings.loop
     music.volume = video.volume * settings.gain
-    music.src = settings.src
+    music.src = assetUrl(settings.src)
   }
   return { video, music, musicGain: settings?.gain, resume: true }
 }

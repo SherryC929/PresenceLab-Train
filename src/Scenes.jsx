@@ -3,6 +3,7 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 import config from './scenes.json'
+import { assetUrl } from './assetUrl'
 import { createTrainCollision } from './collision'
 import { createWindowPicker } from './windowPicking'
 import WindowGlass from './WindowGlass'
@@ -14,7 +15,7 @@ export function directionVector(yaw, pitch) {
 }
 
 export function Train({ world, active }) {
-  const { scene } = useLoader(GLTFLoader, config.train.model)
+  const { scene } = useLoader(GLTFLoader, assetUrl(config.train.model))
   useLayoutEffect(() => {
     scene.updateWorldMatrix(true, true)
     const data = {
@@ -99,7 +100,7 @@ function PanoramaMaterial({ texture, exposureEV = 0, videoOrientation }) {
 const ignoreRaycast = () => {}
 
 export function PhotoPanorama({ location }) {
-  const texture = useLoader(THREE.TextureLoader, location.panorama)
+  const texture = useLoader(THREE.TextureLoader, assetUrl(location.panorama))
   texture.colorSpace = THREE.SRGBColorSpace
   const { center, radius } = location.photoSphere
   return <mesh name="Train exterior panorama" position={center} rotation={[0, radians(location.orientation.yawDegrees), 0]}
