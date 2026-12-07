@@ -27,8 +27,8 @@ function localAssets() {
   }
 }
 
-export default defineConfig({
-  base: './',
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? '/PresenceLab-Train/' : './',
   plugins: [localAssets()],
   build: {
     copyPublicDir: false,
@@ -36,4 +36,4 @@ export default defineConfig({
       output: { manualChunks: { three: ['three'], react: ['react', 'react-dom', '@react-three/fiber'] } }
     }
   }
-})
+}))

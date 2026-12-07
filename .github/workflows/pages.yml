@@ -1,5 +1,7 @@
 name: Deploy Presence Lab Train
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Build for GitHub Pages
+        run: npm run build -- --mode pages
       - name: Stage the Chapel videos
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,6 +34,12 @@ jobs:
           test -s dist/local-media/chapel-outside-web.mp4
           test -s dist/local-media/chapel-inside-web.mp4
           test "$(du -sk dist | cut -f1)" -lt 976562
+      - name: Verify the production artifact
+        run: |
+          grep -q 'src="/PresenceLab-Train/assets/' dist/index.html
+          test -s dist/exports/carriage_phase1.glb
+          test -s dist/assets/chapel-outside-2.jpg
+          test -s dist/assets/duke-chapel.m4a
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

@@ -57,6 +57,8 @@ node scripts/test_navigation.mjs
 The **Deploy Presence Lab Train** workflow builds the project and stages the two
 browser-ready MP4 files from the repository's `chapel-media-v1` GitHub Release.
 Attach `chapel-outside-web.mp4` and `chapel-inside-web.mp4` to that release.
-Set **Settings → Pages → Source** to **GitHub Actions** and run the workflow
-from the default branch. The workflow publishes the photo, videos and app together
+Set **Settings → Pages → Source** to **GitHub Actions**. The workflow runs
+on pushes to `main` and can also be run manually from the Actions tab. To
+build locally with the same `/PresenceLab-Train/` base, run
+`npm run build -- --mode pages`. The workflow publishes the photo, videos and app together
 and does not add the videos to Git history.
