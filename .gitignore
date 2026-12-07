@@ -44,3 +44,6 @@ dist/
 .vite/
 playwright-report/
 test-results/
+
+# Local full-resolution photo and browser-ready panorama videos
+/public/local-media/

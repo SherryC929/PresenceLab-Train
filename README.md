@@ -2,14 +2,11 @@
 
 **Course:** Presence Lab
 
-**Current Status:** Phase 1 — Vintage Train Interior Modeling
+**Current Status:** Stationary Duke Chapel prototype
 
 An immersive virtual train connecting Duke University and Duke Kunshan University.
-The project uses Blender, Blender Python, and Three.js to develop an explorable
-train interior whose windows will eventually become portals to virtual worlds.
-
-Only the foundational carriage interior modeling is complete. The visual style
-will continue to evolve, and interactive functionality has not yet been implemented.
+The current browser prototype uses the Phase 1 carriage model, a shared view of
+the Duke Chapel plaza through all side windows, and two interactive 360° video scenes.
 
 ## Phase 1
 
@@ -46,7 +43,6 @@ Main deliverables:
 
 The model was generated and validated with Blender 4.5.3 LTS. Its `.blend` file
 was reopened successfully, and its GLB was exported and imported successfully.
-Browser integration and runtime performance have not yet been tested.
 Side and top previews use temporary cutaways; the saved assets contain the full interior.
 Procedural surface bump details are Blender-only; the GLB retains basic PBR materials.
 

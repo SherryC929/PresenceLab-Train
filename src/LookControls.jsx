@@ -3,23 +3,37 @@ import {useFrame, useThree} from '@react-three/fiber'
 import * as THREE from 'three'
 import {walkingDirection} from './collision'
 import config from './scenes.json'
+import { entranceVisible } from './Scenes'
 
 // Desktop input owns no scene data; XR can take over without mouse interference.
-export default function LookControls({view, walking, world, onEnter, onLockChange, onStatus}) {
+export default function LookControls({view, walking, world, entrance, onAim, onEnter, onLockChange, onStatus}) {
   const {camera,gl} = useThree()
   const input = useRef({keys: new Set(), velocity: new THREE.Vector2()})
+  const direction = useRef(new THREE.Vector3())
+  const previousTarget = useRef(null)
+  const pick = () => {
+    camera.getWorldDirection(direction.current)
+    if (walking) {
+      return world.current?.pick(camera.position, direction.current) ? config.train.windowDestination : null
+    }
+    const target = entrance.current
+    if (!entranceVisible(target)) return null
+    const angle = Math.atan2(target.diameter / 2, target.distance)
+    return direction.current.dot(target.direction) >= Math.cos(angle) ? target.target : null
+  }
+
   useEffect(() => {
     const el=gl.domElement, state=input.current
     state.keys.clear();state.velocity.set(0,0)
     camera.position.fromArray(view.position);camera.fov=view.fov;camera.updateProjectionMatrix()
     const reset=()=>{state.keys.clear();state.velocity.set(0,0)}
     const changed=()=>{reset();onLockChange(document.pointerLockElement===el)}
-    const click=async e=>{
+    const click=async ()=>{
       if(gl.xr.isPresenting)return
       const locked=document.pointerLockElement===el
-      const destination=walking&&world.current?.interact(camera,locked,e)
+      const destination=locked && pick()
       if(destination) {
-        if(locked)document.exitPointerLock()
+        document.exitPointerLock()
         onEnter(destination);return
       }
       if(!locked){
@@ -49,7 +63,7 @@ export default function LookControls({view, walking, world, onEnter, onLockChang
       if(document.pointerLockElement===el)document.exitPointerLock()
       onLockChange(false)
     }
-  },[camera,gl,view,walking,world,onEnter,onLockChange,onStatus])
+  },[camera,gl,view,walking,world,entrance,onEnter,onLockChange,onStatus])
   useFrame((_,delta)=>{
     if(gl.xr.isPresenting)return
     const dt=Math.min(delta,.05), {keys,velocity}=input.current
@@ -66,6 +80,11 @@ export default function LookControls({view, walking, world, onEnter, onLockChang
     camera.position.fromArray(view.position)
     camera.up.set(0,1,0)
     camera.lookAt(camera.position.x+Math.cos(view.pitch)*Math.cos(view.yaw),camera.position.y+Math.sin(view.pitch),camera.position.z+Math.cos(view.pitch)*Math.sin(view.yaw))
+    const target = document.pointerLockElement === gl.domElement ? pick() : null
+    if (target !== previousTarget.current) {
+      previousTarget.current = target
+      onAim(target)
+    }
   })
   return null
 }

@@ -1,50 +1,158 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react'
-import {useFrame,useLoader,useThree} from '@react-three/fiber'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import * as THREE from 'three'
 import config from './scenes.json'
-import {createTrainCollision} from './collision'
-import PortalWindow from './PortalWindow'
-export function Train({world,active,onHover}){
- const {scene}=useLoader(GLTFLoader,config.train.model)
- const collision=useMemo(()=>createTrainCollision(scene,config.train.controller),[scene])
- const {camera,gl,pointer}=useThree()
- const registry=useMemo(()=>new Map(),[]),hovered=useRef(false)
- useEffect(()=>{
-  const pick=(ndc)=>[...registry.values()].map(hit=>hit(camera,ndc)).filter(Boolean).sort((a,b)=>a.distance-b.distance)[0]
-  const data={collision,registry,interact:(viewCamera,locked,event)=>{
-   const rect=gl.domElement.getBoundingClientRect()
-   const ndc=locked?new THREE.Vector2(0,0):new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1)
-   return pick(ndc)?.destination
-  },aim:()=>Boolean(pick(document.pointerLockElement===gl.domElement?new THREE.Vector2(0,0):pointer))}
-  world.current=data
-  scene.traverse(object=>{if(object.isLight)object.intensity=Math.min(object.intensity,3)})
-  return()=>{if(world.current===data)world.current=null}
- },[camera,gl,pointer,collision,registry,world,scene])
- useFrame(()=>{
-  const value=active&&Boolean(world.current?.aim())
-  if(value!==hovered.current){hovered.current=value;onHover(value);gl.domElement.style.cursor=value?'pointer':''}
- })
- return <><hemisphereLight args={['#fff4dc','#6c5141',2.4]}/><ambientLight intensity={.6}/><pointLight position={[0,2.3,0]} intensity={25} distance={15}/><pointLight position={[-4,2.3,0]} intensity={15} distance={10}/><pointLight position={[4,2.3,0]} intensity={15} distance={10}/><primitive object={scene}/>
- {config.train.portals.map(definition=><PortalWindow key={definition.id} definition={definition} location={config[definition.destination]} model={scene} registry={registry}/>)}</>
+import { createTrainCollision } from './collision'
+import { createWindowPicker } from './windowPicking'
+import WindowGlass from './WindowGlass'
+
+const radians = THREE.MathUtils.degToRad
+
+export function directionVector(yaw, pitch) {
+  return new THREE.Vector3(Math.cos(pitch) * Math.cos(yaw), Math.sin(pitch), Math.cos(pitch) * Math.sin(yaw))
 }
-// Keep the full-resolution viewer texture; never silently select the mobile image.
-export function Panorama({location=config.chapel}){
- const texture=useLoader(THREE.TextureLoader,location.panorama)
- const {scene,gl}=useThree()
- useEffect(()=>{
-  if(texture.image.width>gl.capabilities.maxTextureSize)throw Error(`Panorama needs ${texture.image.width}px textures; this GPU supports ${gl.capabilities.maxTextureSize}px. Use a supported GPU or explicitly configure another asset.`)
-  texture.mapping=THREE.EquirectangularReflectionMapping;texture.colorSpace=THREE.SRGBColorSpace;scene.background=texture
-  const o=location.orientation;scene.backgroundRotation.set(THREE.MathUtils.degToRad(o.pitchDegrees),THREE.MathUtils.degToRad(o.yawDegrees),THREE.MathUtils.degToRad(o.rollDegrees),'YXZ')
-  return()=>{scene.background=null;scene.backgroundRotation.set(0,0,0)}
- },[texture,scene,gl,location])
- return null
+
+export function Train({ world, active }) {
+  const { scene } = useLoader(GLTFLoader, config.train.model)
+  useLayoutEffect(() => {
+    scene.updateWorldMatrix(true, true)
+    const data = {
+      collision: createTrainCollision(scene, config.train.controller),
+      pick: createWindowPicker(scene)
+    }
+    world.current = data
+    scene.traverse(object => {
+      if (object.isLight) object.intensity = Math.min(object.intensity, 3)
+    })
+    return () => { if (world.current === data) world.current = null }
+  }, [world, scene])
+
+  return <group visible={active} position-y={config.train.elevation}>
+    <hemisphereLight args={['#fff4dc', '#6c5141', 2.4]} />
+    <ambientLight intensity={.6} />
+    <pointLight position={[0, 2.3, 0]} intensity={25} distance={15} />
+    <pointLight position={[-4, 2.3, 0]} intensity={15} distance={10} />
+    <pointLight position={[4, 2.3, 0]} intensity={15} distance={10} />
+    <primitive object={scene} />
+    <WindowGlass model={scene} settings={config.train.glass} />
+  </group>
 }
-export function SpatialAudio({active,enabled,onStatus,location=config.chapel}){
- const {camera}=useThree();const [audio]=useState(()=>{const listener=new THREE.AudioListener();const sound=new THREE.PositionalAudio(listener);sound.panner.panningModel='HRTF';sound.position.fromArray(location.audio.position);sound.setRefDistance(location.audio.refDistance);sound.setVolume(location.audio.volume);sound.setLoop(true);return {listener,sound}})
- const [ready,setReady]=useState(false)
- useEffect(()=>{camera.add(audio.listener);return()=>{camera.remove(audio.listener);if(audio.sound.isPlaying)audio.sound.stop();audio.sound.disconnect()}},[camera,audio])
- useEffect(()=>{if(!enabled||ready)return;let cancelled=false;onStatus('Loading audio…');new THREE.AudioLoader().load(location.audio.url,buffer=>{if(cancelled)return;/* A point source uses mono, rather than treating a stereo recording as ambisonics. */const mono=audio.listener.context.createBuffer(1,buffer.length,buffer.sampleRate);const out=mono.getChannelData(0);for(let c=0;c<buffer.numberOfChannels;c++){const input=buffer.getChannelData(c);for(let i=0;i<buffer.length;i++)out[i]+=input[i]/buffer.numberOfChannels}audio.sound.setBuffer(mono);setReady(true);onStatus('')},undefined,()=>{if(!cancelled)onStatus('Audio unavailable. Mute and enable to retry.')});return()=>{cancelled=true}},[enabled,ready,audio,onStatus,location])
- useEffect(()=>{if(active&&enabled&&ready){if(!audio.sound.isPlaying)audio.sound.play()}else if(audio.sound.isPlaying)audio.sound.pause()},[active,enabled,ready,audio])
- return <primitive object={audio.sound}/>
+
+const photoVertex = `
+  varying vec3 sourceDirection;
+  void main() {
+    sourceDirection = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+const videoVertex = `
+  uniform mat3 worldToSource;
+  varying vec3 sourceDirection;
+  void main() {
+    sourceDirection = worldToSource * position;
+    vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
+    gl_Position = clip.xyww;
+  }
+`
+const panoramaFragment = `
+  uniform sampler2D panorama;
+  uniform float exposure;
+  varying vec3 sourceDirection;
+  #include <common>
+  void main() {
+    vec2 uv = equirectUv(normalize(sourceDirection));
+    gl_FragColor = texture2D(panorama, uv);
+    #ifdef VIDEO_PANORAMA
+      gl_FragColor = sRGBTransferEOTF(gl_FragColor);
+    #endif
+    gl_FragColor.rgb *= exposure;
+    #include <colorspace_fragment>
+  }
+`
+
+function PanoramaMaterial({ texture, exposureEV = 0, videoOrientation }) {
+  const maxTextureSize = useThree(state => state.gl.capabilities.maxTextureSize)
+  const video = Boolean(videoOrientation)
+  const { width, height } = video
+    ? { width: texture.image.videoWidth, height: texture.image.videoHeight }
+    : texture.image
+  if (Math.max(width, height) > maxTextureSize) {
+    throw Error(`The panorama requires ${width} × ${height} textures. This GPU supports up to ${maxTextureSize}px.`)
+  }
+
+  const uniforms = useMemo(() => {
+    const values = { panorama: { value: texture }, exposure: { value: 2 ** exposureEV } }
+    if (videoOrientation) {
+      values.worldToSource = {
+        value: new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationY(radians(videoOrientation.yawDegrees)))
+      }
+    }
+    return values
+  }, [texture, exposureEV, videoOrientation])
+
+  return <shaderMaterial uniforms={uniforms} defines={video ? { VIDEO_PANORAMA: true } : {}}
+    vertexShader={video ? videoVertex : photoVertex} fragmentShader={panoramaFragment}
+    side={THREE.BackSide} depthTest={!video} depthWrite={!video} toneMapped={false} />
+}
+
+const ignoreRaycast = () => {}
+
+export function PhotoPanorama({ location }) {
+  const texture = useLoader(THREE.TextureLoader, location.panorama)
+  texture.colorSpace = THREE.SRGBColorSpace
+  const { center, radius } = location.photoSphere
+  return <mesh name="Train exterior panorama" position={center} rotation={[0, radians(location.orientation.yawDegrees), 0]}
+    scale={radius} raycast={ignoreRaycast}>
+    <sphereGeometry args={[1, 96, 48]} />
+    <PanoramaMaterial texture={texture} exposureEV={location.photoExposureEV} />
+  </mesh>
+}
+
+export function VideoPanorama({ video, location }) {
+  const [texture, setTexture] = useState(null)
+  useEffect(() => {
+    const nextTexture = new THREE.VideoTexture(video)
+    nextTexture.colorSpace = THREE.SRGBColorSpace
+    // A paused return visit may have a decoded frame but no new frame callback.
+    nextTexture.needsUpdate = true
+    setTexture(nextTexture)
+    return () => nextTexture.dispose()
+  }, [video])
+  return texture && <mesh frustumCulled={false} renderOrder={-1000}>
+    <sphereGeometry args={[1, 48, 24]} />
+    <PanoramaMaterial texture={texture} videoOrientation={location.orientation} />
+  </mesh>
+}
+
+export function Entrance({ entrance, aim, video, ready, hovered }) {
+  const ring = useRef(null)
+  const direction = useMemo(() => directionVector(
+    radians(entrance.direction.yawDegrees), radians(entrance.direction.pitchDegrees)
+  ), [entrance])
+  const position = useMemo(() => direction.clone().multiplyScalar(entrance.distance), [direction, entrance])
+  const quaternion = useMemo(() => new THREE.Quaternion().setFromUnitVectors(
+    new THREE.Vector3(0, 0, 1), direction.clone().negate()
+  ), [direction])
+
+  useEffect(() => {
+    const target = { ...entrance, direction, video, ready }
+    aim.current = target
+    return () => { if (aim.current === target) aim.current = null }
+  }, [aim, entrance, direction, video, ready])
+  useFrame(({ clock }) => {
+    ring.current.visible = entranceVisible(aim.current)
+    ring.current.material.opacity = hovered ? 1 : .78 + Math.sin(clock.elapsedTime * 2.4) * .15
+  })
+
+  return <mesh ref={ring} position={position} quaternion={quaternion} visible={false}>
+    <ringGeometry args={[entrance.diameter * .36, entrance.diameter / 2, 32]} />
+    <meshBasicMaterial color={hovered ? '#fff4d0' : '#ffda85'} transparent depthWrite={false} toneMapped={false} />
+  </mesh>
+}
+
+export function entranceVisible(entrance) {
+  if (!entrance?.ready) return false
+  const time = entrance.video.currentTime
+  return !entrance.timeRange || (time >= entrance.timeRange[0] && time <= entrance.timeRange[1])
 }

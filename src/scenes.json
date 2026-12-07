@@ -1,81 +1,53 @@
 {
   "train": {
+    "title": "The Presence Train",
     "model": "/exports/carriage_phase1.glb",
-    "initialPosition": [
-      -0.8,
-      1.65,
-      0
-    ],
-    "initialDirection": {
-      "yawDegrees": -65,
-      "pitchDegrees": 0
+    "panorama": "/local-media/chapel-outside-2.jpg",
+    "photoSphere": { "center": [0, 1.65, 0], "radius": 128 },
+    "elevation": 34,
+    "photoExposureEV": -0.30,
+    "glass": {
+      "color": "#a9bac7",
+      "opacity": 0.07,
+      "grazingOpacity": 0.15,
+      "cornerRadius": 0.14,
+      "inset": 0.012
     },
+    "orientation": { "yawDegrees": 1.6 },
+    "initialPosition": [-0.8, 1.65, -0.33],
+    "initialDirection": { "yawDegrees": -90, "pitchDegrees": 5 },
+    "windowDestination": "chapelOutside",
     "controller": {
       "radius": 0.2,
       "eyeHeight": 1.65,
       "walkSpeed": 1.65,
       "mouseSensitivity": 0.002
-    },
-    "portals": [
-      {
-        "id": "chapel-window",
-        "meshName": "Window_Left_03",
-        "destination": "chapel",
-        "stencilRef": 1,
-        "positionOffset": [
-          0,
-          0,
-          -0.035
-        ],
-        "rotationDegrees": [
-          0,
-          0,
-          0
-        ],
-        "aperture": {
-          "width": 1.25,
-          "height": 1.04,
-          "cornerRadius": 0.12
-        },
-        "surface": {
-          "depth": 1.5,
-          "width": 6,
-          "height": 4,
-          "curvatureRadius": 25,
-          "scale": 2,
-          "yawDegrees": -102,
-          "lensShiftY": 0.7,
-          "referencePosition": [
-            0,
-            0.13,
-            1.65
-          ]
-        }
-      }
-    ]
+    }
   },
-  "chapel": {
-    "panorama": "/assets/duke-chapel.jpg",
-    "orientation": {
-      "yawDegrees": 0,
-      "pitchDegrees": 0,
-      "rollDegrees": 0
-    },
-    "initialDirection": {
-      "yawDegrees": -105,
-      "pitchDegrees": 20
-    },
-    "audio": {
-      "url": "/assets/duke-chapel.m4a",
-      "position": [
-        -2.43,
-        3.43,
-        -9.08
-      ],
-      "volume": 0.8,
-      "refDistance": 10
-    },
-    "title": "Duke Chapel",
-    "partial": true
+  "chapelOutside": {
+    "title": "Duke Chapel · Outside",
+    "video": "/local-media/chapel-outside-web.mp4",
+    "orientation": { "yawDegrees": 0 },
+    "initialDirection": { "yawDegrees": -9, "pitchDegrees": 8 },
+    "loop": true,
+    "audio": { "initialVolume": 0.8 },
+    "back": { "target": "train", "label": "Back to Train" },
+    "entrance": {
+      "target": "chapelInside",
+      "label": "Enter Chapel",
+      "direction": { "yawDegrees": -1.2, "pitchDegrees": 3.9 },
+      "distance": 12,
+      "diameter": 0.30
+    }
+  },
+  "chapelInside": {
+    "title": "Duke Chapel · Inside",
+    "video": "/local-media/chapel-inside-web.mp4",
+    "orientation": { "yawDegrees": 0 },
+    "initialDirection": { "yawDegrees": 1, "pitchDegrees": 7 },
+    "loop": true,
+    "audio": { "initialVolume": 0.8 },
+    "music": { "src": "/assets/duke-chapel.m4a", "gain": 0.22, "loop": true },
+    "back": { "target": "chapelOutside", "label": "Back Outside" }
   }
 }
